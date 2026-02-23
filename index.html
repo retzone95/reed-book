@@ -15,37 +15,37 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-const feed = document.getElementById("feed");
+document.addEventListener("DOMContentLoaded", () => {
 
-const q = collection(db, "chapters");
+    const feed = document.getElementById("feed");
 
-console.log("Proyecto conectado:", firebaseConfig.projectId);
+    const q = query(
+        collection(db, "chapters"),
+        orderBy("createdAt", "desc")
+    );
 
-onSnapshot(q, (snapshot)=>{
-    feed.innerHTML = "";
+    onSnapshot(q, (snapshot)=>{
+        feed.innerHTML = "";
 
-    if(snapshot.empty){
-        feed.innerHTML = "<p style='text-align:center;'>No hay capítulos todavía 📖</p>";
-        return;
-    }
+        snapshot.forEach(doc=>{
+            const data = doc.data();
 
-    snapshot.forEach(doc=>{
-        const data = doc.data();
+            const card = document.createElement("div");
+            card.className = "card";
 
-        const card = document.createElement("div");
-        card.className = "card";
+            card.innerHTML = `
+                <h2>${data.title || "Sin título"}</h2>
+                <div class="author">✍ ${data.author || "Anónimo"}</div>
+                <div class="content">${data.content || ""}</div>
+                <div class="date">
+                    ${data.createdAt ? data.createdAt.toDate().toLocaleString() : ""}
+                </div>
+            `;
 
-        card.innerHTML = `
-            <h2>${data.title || "Sin título"}</h2>
-            <div class="author">✍ ${data.author || "Anónimo"}</div>
-            <div class="content">${data.content || ""}</div>
-            <div class="date">
-                ${data.createdAt ? data.createdAt.toDate().toLocaleString() : ""}
-            </div>
-        `;
-
-        feed.appendChild(card);
+            feed.appendChild(card);
+        });
     });
+
 });
 
 </script>
