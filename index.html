@@ -1,0 +1,51 @@
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAQzvlVBxKydhphnIZ_G8JUk0DN9WdeNfA",
+  authDomain: "reedbook-a393a.firebaseapp.com",
+  projectId: "reedbook-a393a",
+  storageBucket: "reedbook-a393a.firebasestorage.app",
+  messagingSenderId: "321434249855",
+  appId: "1:321434249855:web:3d84144636a441758e6d4a"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const feed = document.getElementById("feed");
+
+const q = collection(db, "chapters");
+
+console.log("Proyecto conectado:", firebaseConfig.projectId);
+
+onSnapshot(q, (snapshot)=>{
+    feed.innerHTML = "";
+
+    if(snapshot.empty){
+        feed.innerHTML = "<p style='text-align:center;'>No hay capítulos todavía 📖</p>";
+        return;
+    }
+
+    snapshot.forEach(doc=>{
+        const data = doc.data();
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <h2>${data.title || "Sin título"}</h2>
+            <div class="author">✍ ${data.author || "Anónimo"}</div>
+            <div class="content">${data.content || ""}</div>
+            <div class="date">
+                ${data.createdAt ? data.createdAt.toDate().toLocaleString() : ""}
+            </div>
+        `;
+
+        feed.appendChild(card);
+    });
+});
+
+</script>
